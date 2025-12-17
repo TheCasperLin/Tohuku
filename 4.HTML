@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>東北雪季攝影之旅 (2/14 - 2/21)</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --blue-hour-bg: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            --sun-color: #e67e22;
+            --moon-color: #f1c40f;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            padding-bottom: 50px;
+        }
+        header {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        h1 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+        p.subtitle { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.95; }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            background: white;
+            padding: 12px 8px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            gap: 8px;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        
+        .tab-btn {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            box-shadow: 0 2px 6px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Content Logic */
+        .day-content { display: none; animation: fadeIn 0.4s ease-out; }
+        .day-content.active { display: block; }
+
+        /* Astro Box (New Feature) */
+        .astro-box {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .astro-header {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .astro-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .astro-item {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+        }
+        .astro-icon { margin-right: 8px; font-size: 1.1rem; }
+        .sun-icon { color: var(--sun-color); }
+        .moon-icon { color: var(--moon-color); }
+        
+        .blue-hour-banner {
+            background: var(--blue-hour-bg);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        .blue-hour-title {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .blue-hour-times {
+            display: flex;
+            justify-content: space-around;
+            font-weight: 600;
+        }
+
+        /* Timeline */
+        .timeline-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid var(--accent-color);
+            position: relative;
+        }
+        .timeline-item.photo-spot {
+            border-left-color: #9b59b6; /* Purple for photo spots */
+            background: #fdfaff;
+        }
+        
+        .time {
+            font-weight: 800;
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .location {
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+        .location::before { content: '📍'; margin-right: 6px; }
+        .activity { margin-top: 8px; font-size: 0.95rem; color: #555; line-height: 1.5; }
+        
+        .tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .tag-photo { background: #e1bee7; color: #4a148c; }
+        
+        .note {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fff3cd;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #856404;
+            border-left: 3px solid #ffc107;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-date {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 20px 0 10px 5px;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>東北雪季攝影之旅</h1>
+    <p class="subtitle">2025/02/14 - 02/21</p>
+</header>
+
+<div class="container">
+    <div class="tabs" id="dayTabs"></div>
+    <div id="scheduleContainer"></div>
+</div>
+
+<script>
+    /* 資料說明：
+       天文資料基於 2025年2月 東北地區(以仙台/秋田/會津為基準) 估算。
+       藍調時間 (Blue Hour) 設定為：日出前40分~前10分 / 日落後10分~後40分。
+    */
+    const itinerary = [
+        {
+            day: "DAY 0",
+            date: "出發前",
+            location: "桃園",
+            astro: null, 
+            events: [
+                { time: "00:00", loc: "桃園機場", act: "機場集合。請檢查護照、駕照譯本、記憶卡、電池。" }
+            ]
+        },
+        {
+            day: "DAY 1",
+            date: "02/14 (五)",
+            location: "成田 ➔ 會津若松",
+            astro: {
+                sunrise: "06:32", sunset: "17:17",
+                moonrise: "17:48", moonset: "07:02",
+                blueAM: "05:55 - 06:20", bluePM: "17:25 - 17:50",
+                phase: "滿月後二日 (月亮很亮)"
+            },
+            events: [
+                { time: "02:00", loc: "捷星櫃檯", act: "辦理登機 (GK12)" },
+                { time: "08:30", loc: "成田機場 T2", act: "取車 (Nissan Rent a Car)。設定導航至會津若松。" },
+                { time: "16:00", loc: "大內宿", act: "雪祭開始。把握 17:30-18:00 藍調時間拍攝點燈後的茅草屋。", type: "photo" },
+                { time: "18:00", loc: "大內宿", act: "點燈儀式 (御神火載火)。人潮眾多注意腳架位置。" },
+                { time: "22:00", loc: "富士の湯", act: "泡湯休息。宿：會津華盛頓。" }
+            ]
+        },
+        {
+            day: "DAY 2",
+            date: "02/15 (六)",
+            location: "會津 ➔ 秋田/男鹿",
+            astro: {
+                sunrise: "06:35", sunset: "17:18",
+                moonrise: "18:55", moonset: "07:30",
+                blueAM: "06:00 - 06:25", bluePM: "17:30 - 17:55",
+                phase: "月光強"
+            },
+            events: [
+                { time: "06:30", loc: "鶴城 (會津若松城)", act: "拍攝晨光中的紅瓦天守閣 (適合用長焦壓縮)。", type: "photo" },
+                { time: "上午", loc: "移動日", act: "前往秋田 (車程長)。" },
+                { time: "下午", loc: "男鹿半島", act: "寒風山眺望、生剝鬼館。" },
+                { time: "17:30", loc: "真山神社", act: "柴燈祭 (Sedap Matsuri)。火光與雪景反差大，注意曝光。", type: "photo" }
+            ]
+        },
+        {
+            day: "DAY 3",
+            date: "02/16 (日)",
+            location: "秋田內陸線",
+            astro: {
+                sunrise: "06:33", sunset: "17:20",
+                moonrise: "20:02", moonset: "07:56",
+                blueAM: "06:00 - 06:25", bluePM: "17:30 - 17:55",
+                phase: "月出較晚"
+            },
+            events: [
+                { time: "全日", loc: "秋田內陸縱貫鐵道", act: "鐵道攝影日。注意列車時刻表。", type: "photo" },
+                { time: "10:00", loc: "大又川橋梁", act: "經典紅橋拍攝點 (萱草站附近)。" },
+                { time: "13:00", loc: "前田南站", act: "《你的名字》場景。適合廣角帶入周圍雪景。" },
+                { time: "19:00", loc: "秋田市區", act: "晚餐：牛玄亭 (秋田牛)。" }
+            ]
+        },
+        {
+            day: "DAY 4",
+            date: "02/17 (一)",
+            location: "田澤湖 / 秋田市",
+            astro: {
+                sunrise: "06:32", sunset: "17:21",
+                moonrise: "21:10", moonset: "08:22",
+                blueAM: "05:55 - 06:20", bluePM: "17:30 - 17:55",
+                phase: "適合拍星空 (前半夜無月)"
+            },
+            events: [
+                { time: "06:00", loc: "田澤湖 (御座石神社)", act: "拍攝晨霧與紅色鳥居，湖面平靜時有倒影。", type: "photo" },
+                { time: "上午", loc: "北上線", act: "安心湯田車站 (錦秋湖)。" },
+                { time: "下午", loc: "秋田市", act: "安藤忠雄設計：秋田縣立美術館。光影線條優美。" }
+            ]
+        },
+        {
+            day: "DAY 5",
+            date: "02/18 (二)",
+            location: "秋田 ➔ 仙台",
+            astro: {
+                sunrise: "06:30", sunset: "17:22",
+                moonrise: "22:18", moonset: "08:50",
+                blueAM: "05:55 - 06:20", bluePM: "17:35 - 18:00",
+                phase: "下弦月前"
+            },
+            events: [
+                { time: "09:00", loc: "森吉山", act: "樹冰鑑賞 (阿仁滑雪場搭纜車)。如果天氣好，山頂全景極美。", type: "photo" },
+                { time: "下午", loc: "移動", act: "前往仙台。途經嚴美寺或猊鼻溪。" },
+                { time: "晚上", loc: "仙台", act: "吃牛舌、逛街。寄行李至機場。" }
+            ]
+        },
+        {
+            day: "DAY 6",
+            date: "02/19 (三)",
+            location: "山形巡禮",
+            astro: {
+                sunrise: "06:28", sunset: "17:23",
+                moonrise: "23:28", moonset: "09:22",
+                blueAM: "05:50 - 06:15", bluePM: "17:35 - 18:00",
+                phase: "深夜月出"
+            },
+            events: [
+                { time: "08:00", loc: "山寺 (立石寺)", act: "千階梯挑戰。五大堂看山谷雪景是絕景。", type: "photo" },
+                { time: "16:30", loc: "銀山溫泉", act: "重點攝影！請在 17:00 前抵達卡位。藍調時間(17:35)拍煤氣燈倒影最美。", type: "photo" },
+                { time: "備註", loc: "交通", act: "銀山溫泉傍晚人潮極多，接駁車需預留時間。" }
+            ]
+        },
+        {
+            day: "DAY 7",
+            date: "02/20 (四)",
+            location: "福島只見線",
+            astro: {
+                sunrise: "06:26", sunset: "17:25",
+                moonrise: "--:--", moonset: "10:00",
+                blueAM: "05:50 - 06:15", bluePM: "17:35 - 18:00",
+                phase: "下弦月"
+            },
+            events: [
+                { time: "07:20", loc: "只見線 (第一橋梁)", act: "配合早班火車通過時間。著名的「鐵橋與倒影」。", type: "photo" },
+                { time: "上午", loc: "金山町", act: "大志集落 (日本的哈修塔特)。" },
+                { time: "下午", loc: "豬苗代湖", act: "拍攝天鵝與磐梯山。" }
+            ]
+        },
+        {
+            day: "DAY 8",
+            date: "02/21 (五)",
+            location: "福島 ➔ 成田",
+            astro: {
+                sunrise: "06:24", sunset: "17:26",
+                moonrise: "00:38", moonset: "10:45",
+                blueAM: "05:50 - 06:15", bluePM: "--",
+                phase: "歸途"
+            },
+            events: [
+                { time: "晨拍", loc: "只見線/會津", act: "最後補考機會 (若前一天天氣不好)。" },
+                { time: "10:00", loc: "開車", act: "長途拉車回成田 (約 4 小時)。" },
+                { time: "15:20", loc: "成田機場", act: "還車、Check-in、最後採買。" }
+            ]
+        }
+    ];
+
+    const tabsContainer = document.getElementById('dayTabs');
+    const scheduleContainer = document.getElementById('scheduleContainer');
+
+    function init() {
+        itinerary.forEach((day, index) => {
+            // Tab Button
+            const btn = document.createElement('button');
+            btn.className = `tab-btn ${index === 1 ? 'active' : ''}`;
+            btn.textContent = day.day;
+            btn.onclick = () => switchTab(index);
+            tabsContainer.appendChild(btn);
+
+            // Content
+            const content = document.createElement('div');
+            content.className = `day-content ${index === 1 ? 'active' : ''}`;
+            content.id = `day-${index}`;
+            
+            // 1. Date Header
+            let html = `<div class="section-date">${day.date} <span style="font-size:0.9rem; font-weight:normal; color:#777;">${day.location}</span></div>`;
+            
+            // 2. Astro Box (Only if data exists)
+            if (day.astro) {
+                html += `
+                <div class="astro-box">
+                    <div class="astro-header">
+                        <span>📷 攝影氣象情報</span>
+                        <span style="font-weight:normal; font-size:0.8rem;">${day.astro.phase}</span>
+                    </div>
+                    <div class="astro-grid">
+                        <div class="astro-item"><span class="astro-icon sun-icon">☀️</span> 日出 ${day.astro.sunrise}</div>
+                        <div class="astro-item"><span class="astro-icon sun-icon">🌅</span> 日落 ${day.astro.sunset}</div>
+                        <div class="astro-item"><span class="astro-icon moon-icon">🌑</span> 月落 ${day.astro.moonset}</div>
+                        <div class="astro-item"><span class="astro-icon moon-icon">🌕</span> 月昇 ${day.astro.moonrise}</div>
+                    </div>
+                    <div class="blue-hour-banner">
+                        <span class="blue-hour-title">🔵 Blue Hour 藍調時刻 (推薦拍攝)</span>
+                        <div class="blue-hour-times">
+                            <span>晨：${day.astro.blueAM}</span>
+                            <span>夕：${day.astro.bluePM}</span>
+                        </div>
+                    </div>
+                </div>`;
+            } else {
+                html += `<div style="margin-bottom:20px;"></div>`;
+            }
+            
+            // 3. Timeline Events
+            day.events.forEach(event => {
+                const isPhotoSpot = event.type === 'photo';
+                html += `
+                    <div class="timeline-item ${isPhotoSpot ? 'photo-spot' : ''}">
+                        <span class="time">${event.time}</span>
+                        <div class="location">
+                            ${event.loc} 
+                            ${isPhotoSpot ? '<span class="tag tag-photo">最佳攝影點</span>' : ''}
+                        </div>
+                        <div class="activity">${event.act}</div>
+                        ${event.act.includes('⚠️') ? `<div class="note">⚠️ 注意事項</div>` : ''}
+                    </div>
+                `;
+            });
+            
+            content.innerHTML = html;
+            scheduleContainer.appendChild(content);
+        });
+    }
+
+    function switchTab(index) {
+        document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+            if (i === index) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        document.querySelectorAll('.day-content').forEach((content, i) => {
+            if (i === index) content.classList.add('active');
+            else content.classList.remove('active');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    init();
+</script>
+
+</body>
+</html>
